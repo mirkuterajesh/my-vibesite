@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>విజయ్ కాలేజ్ ఆఫ్ ఫార్మసీ | ఆహ్వానం</title>
+  <style>
+    :root {
+      --primary: #7a1c24;
+      --gold: #c59b27;
+      --bg: #fffdf7;
+      --text: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #1e1b4b, #311022);
+      min-height: 100vh;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+    #confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: #fff;
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      position: relative;
+      z-index: 2;
+    }
+    .banner {
+      background: var(--primary);
+      color: #fff;
+      text-align: center;
+      padding: 18px 14px;
+      border-bottom: 4px solid var(--gold);
+    }
+    .banner h1 { font-size: 22px; }
+    .banner p { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+
+    .screen { display: none; padding: 18px; }
+    .screen.active { display: block; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    video {
+      width: 100%;
+      max-height: 55vh;
+      background: #000;
+      border-radius: 12px;
+      display: block;
+    }
+    .vid-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 10px;
+    }
+    .badge {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    .opts { display: flex; gap: 10px; flex-wrap: wrap; }
+    .opts label {
+      flex: 1;
+      min-width: 150px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-light { background: #e2e8f0; color: #0f172a; padding: 9px 14px; font-size: 13px; }
+
+    .pamphlet-box {
+      border: 3px solid var(--gold);
+      border-radius: 14px;
+      padding: 8px;
+      background: var(--bg);
+      animation: popBlast 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .pamphlet-box img { width: 100%; border-radius: 10px; display: block; }
+    @keyframes popBlast {
+      0% { transform: scale(0.4) rotate(-3deg); opacity: 0; }
+      65% { transform: scale(1.06) rotate(1deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    .summary {
+      margin-top: 14px;
+      background: #fef9ec;
+      border: 1px dashed var(--gold);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="card">
+    <div class="banner">
+      <h1>విజయ్ కాలేజ్ ఆఫ్ ఫార్మసీ</h1>
+      <p id="sub-banner">స్వాగత వీడియోలు</p>
+    </div>
+
+    <!-- 1. రెండు వీడియోలు -->
+    <div id="s-video" class="screen active">
+      <video id="vid" src="video1.mp4" controls playsinline></video>
+      <div class="vid-bar">
+        <span class="badge" id="v-badge">వీడియో 1 / 2</span>
+        <button class="btn btn-light" onclick="nextVideo()">నెక్స్ట్ / ఫామ్ →</button>
+      </div>
+    </div>
+
+    <!-- 2. ఫామ్ -->
+    <div id="s-form" class="screen">
+      <form id="invite-form">
+        <div class="field">
+          <label for="name">పేరు</label>
+          <input id="name" type="text" required placeholder="మీ పూర్తి పేరు రాయండి" />
+        </div>
+        <div class="field">
+          <label for="year">ఇయర్ (Year)</label>
+          <select id="year" required>
+            <option value="">ఇయర్ ఎంచుకోండి</option>
+            <option value="1st Year">1st Year</option>
+            <option value="2nd Year">2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+            <option value="4th Year">4th Year</option>
+            <option value="Alumni / Senior">Alumni / Senior</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ఇన్విటేషన్ / కిట్ ఆప్షన్</label>
+          <div class="opts">
+            <label><input type="radio" name="kit" value="ఇన్విటేషన్ మాత్రమే" checked /> ఇన్విటేషన్ మాత్రమే</label>
+            <label><input type="radio" name="kit" value="ఇన్విటేషన్ + కిట్" /> ఇన్విటేషన్ + కిట్</label>
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit">ఇన్విటేషన్ & పాంప్లెట్ చూడండి 🎉</button>
+      </form>
+    </div>
+
+    <!-- 3. పాంప్లెట్ + బ్లాస్ట్ సెలబ్రేషన్స్ -->
+    <div id="s-blast" class="screen">
+      <div class="pamphlet-box">
+        <img src="pamphlet.jpg" alt="Pamphlet" />
+      </div>
+      <div class="summary" id="summary"></div>
+      <div class="actions">
+        <button class="btn btn-gold" onclick="blast()">మళ్ళీ బ్లాస్ట్ 🎊</button>
+        <button class="btn btn-light" onclick="go('s-form')">వివరాలు మార్చండి</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const videos = ["video1.mp4", "video2.mp4"];
+    let idx = 0;
+    const vid = document.getElementById("vid");
+
+    function go(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      const sub = document.getElementById("sub-banner");
+      if (id === "s-video") sub.textContent = "స్వాగత వీడియోలు";
+      if (id === "s-form") sub.textContent = "మీ వివరాలు నమోదు చేయండి";
+      if (id === "s-blast") sub.textContent = "🎉 సెలబ్రేషన్స్! ఆహ్వానం సిద్ధమైంది 🎉";
+    }
+
+    function nextVideo() {
+      idx++;
+      if (idx < videos.length) {
+        vid.src = videos[idx];
+        document.getElementById("v-badge").textContent = `వీడియో ${idx + 1} / 2`;
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+        go("s-form");
+      }
+    }
+    vid.addEventListener("ended", nextVideo);
+
+    document.getElementById("invite-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const year = document.getElementById("year").value;
+      const kit = document.querySelector('input[name="kit"]:checked').value;
+      document.getElementById("summary").innerHTML =
+        `<strong>${name}</strong> (${year})<br/>ఎంచుకున్నది: <strong>${kit}</strong>`;
+      go("s-blast");
+      blast();
+    });
+
+    // బ్లాస్ట్ / కన్ఫెట్టి ఎఫెక్ట్
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    let parts = [], raf = null;
+
+    function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+    addEventListener("resize", resize);
+    resize();
+
+    function blast() {
+      const cols = ["#c59b27", "#7a1c24", "#ff4d6d", "#ffd166", "#06d6a0", "#ffffff"];
+      for (let i = 0; i < 160; i++) {
+        parts.push({
+          x: canvas.width / 2,
+          y: canvas.height * 0.42,
+          vx: (Math.random() - 0.5) * 18,
+          vy: (Math.random() - 0.9) * 18,
+          s: Math.random() * 8 + 4,
+          col: cols[Math.floor(Math.random() * cols.length)],
+          r: Math.random() * 360,
+          vr: (Math.random() - 0.5) * 12,
+          life: 140
+        });
+      }
+      if (!raf) loop();
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      parts = parts.filter(p => p.life > 0);
+      for (const p of parts) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.34;
+        p.r += p.vr;
+        p.life--;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.r * Math.PI) / 180);
+        ctx.fillStyle = p.col;
+        ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
+        ctx.restore();
+      }
+      raf = parts.length ? requestAnimationFrame(loop) : null;
+    }
+  </script>
+</body>
+</html>
