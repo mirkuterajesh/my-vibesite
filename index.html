@@ -160,4 +160,165 @@
     <!-- 1. Two Videos (Separate Players, Auto-Continue) -->
     <div id="s-video" class="screen active">
       <div class="vid-bar">
-        <span class="badge" id="v-
+        <span class="badge" id="v-badge">Video 1 / 2</span>
+      </div>
+
+      <video id="vid1" src="video1.mp4" preload="auto" controls playsinline muted autoplay></video>
+      <video id="vid2" src="video2.mp4" preload="auto" controls playsinline muted class="hidden"></video>
+
+      <button class="btn btn-primary" onclick="go('s-form', 'Enter Your Details')">
+        Proceed to Registration Form →
+      </button>
+    </div>
+
+    <!-- 2. Registration Form -->
+    <div id="s-form" class="screen">
+      <form id="invite-form">
+        <div class="field">
+          <label for="name">Full Name</label>
+          <input id="name" type="text" required placeholder="Enter your full name">
+        </div>
+        <div class="field">
+          <label for="year">Year</label>
+          <select id="year" required>
+            <option value="">Select Year</option>
+            <option value="1st Year">1st Year</option>
+            <option value="2nd Year">2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+            <option value="4th Year">4th Year</option>
+            <option value="Alumni / Senior">Alumni / Senior</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Role</label>
+          <div class="opts">
+            <label><input type="radio" name="role" value="Student (Male)" checked> Student (Male)</label>
+            <label><input type="radio" name="role" value="Student (Female)"> Student (Female)</label>
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit">View Invitation</button>
+      </form>
+      <div style="text-align:center; margin-top:10px;">
+        <button class="btn btn-light" onclick="restartVideos()">← Watch Videos Again</button>
+      </div>
+    </div>
+
+    <!-- 3. Pamphlet + Confetti Blast -->
+    <div id="s-blast" class="screen">
+      <div class="pamphlet-box">
+        <img src="pamplet.png" alt="Invitation Pamphlet">
+      </div>
+      <div class="summary" id="summary"></div>
+      <div class="actions">
+        <button class="btn btn-gold" onclick="blast()">Blast Again</button>
+        <button class="btn btn-light" onclick="go('s-form', 'Enter Your Details')">← Back to Form</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vid1 = document.getElementById('vid1');
+    const vid2 = document.getElementById('vid2');
+    const badge = document.getElementById('v-badge');
+
+    function showVideo2() {
+      vid1.pause();
+      vid1.classList.add('hidden');
+      vid2.classList.remove('hidden');
+      badge.textContent = 'Video 2 / 2';
+      vid2.currentTime = 0;
+      vid2.play().catch(() => {});
+    }
+
+    vid1.addEventListener('ended', showVideo2);
+
+    vid1.addEventListener('error', function () {
+      badge.textContent = 'Video 1 failed to load — showing Video 2';
+      showVideo2();
+    });
+
+    vid2.addEventListener('error', function () {
+      badge.textContent = 'Video 2 failed to load (check file/codec)';
+    });
+
+    function restartVideos() {
+      vid2.pause();
+      vid2.classList.add('hidden');
+      vid1.classList.remove('hidden');
+      badge.textContent = 'Video 1 / 2';
+      go('s-video', 'Welcome Videos');
+      vid1.currentTime = 0;
+      vid1.play().catch(() => {});
+    }
+
+    function go(id, subtitle) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.getElementById('sub-banner').textContent = subtitle;
+      if (id !== 's-video') {
+        vid1.pause();
+        vid2.pause();
+      }
+    }
+
+    document.getElementById('invite-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const year = document.getElementById('year').value;
+      const role = document.querySelector('input[name="role"]:checked').value;
+      document.getElementById('summary').innerHTML =
+        `Warm Welcome, <strong>${name}</strong>!<br>(${year} • ${role})`;
+      go('s-blast', 'Your Invitation Pamphlet');
+      blast();
+    });
+
+    // Confetti Blast Animation
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let parts = [], raf = null;
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function blast() {
+      const colors = ['#ff4b5c', '#ffd700', '#00d2ff', '#7cff6b', '#ff9f1c', '#ffffff'];
+      for (let i = 0; i < 120; i++) {
+        parts.push({
+          x: canvas.width / 2,
+          y: canvas.height * 0.45,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.8) * 14,
+          s: Math.random() * 8 + 4,
+          c: colors[Math.floor(Math.random() * colors.length)],
+          r: Math.random() * 360,
+          life: 140
+        });
+      }
+      if (!raf) loop();
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      parts = parts.filter(p => p.life > 0);
+      for (const p of parts) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.25;
+        p.r += p.vx * 2;
+        p.life--;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.r * Math.PI) / 180);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
+        ctx.restore();
+      }
+      raf = parts.length ? requestAnimationFrame(loop) : null;
+    }
+  </script>
+</body>
+</html>
