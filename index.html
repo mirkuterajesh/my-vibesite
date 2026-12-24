@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="te">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>విజయ్ కాలేజ్ ఆఫ్ ఫార్మసీ | ఆహ్వానం</title>
+  <title>Vijay College of Pharmacy | Invitation</title>
   <style>
     :root {
       --primary: #7a1c3a;
@@ -77,6 +77,7 @@
       display: block;
       margin-bottom: 14px;
     }
+    .hidden { display: none !important; }
     .field { margin-bottom: 14px; }
     .field label {
       display: block;
@@ -152,157 +153,11 @@
 
   <div class="card">
     <div class="banner">
-      <h1>విజయ్ కాలేజ్ ఆఫ్ ఫార్మసీ</h1>
-      <p id="sub-banner">స్వాగత వీడియోలు</p>
+      <h1>Vijay College of Pharmacy</h1>
+      <p id="sub-banner">Welcome Videos</p>
     </div>
 
-    <!-- 1. ఆటోమేటిక్ కంటిన్యూయస్ వీడియో ప్లేయర్ -->
+    <!-- 1. Two Videos (Separate Players, Auto-Continue) -->
     <div id="s-video" class="screen active">
       <div class="vid-bar">
-        <span class="badge" id="v-badge">వీడియో 1 / 2</span>
-      </div>
-      <video id="vid" src="video1.mp4" controls playsinline muted autoplay></video>
-      <button class="btn btn-primary" onclick="go('s-form', 'వివరాలు నమోదు చేయండి')">
-        ఇన్విటేషన్ ఫారమ్‌కు వెళ్ళండి →
-      </button>
-    </div>
-
-    <!-- 2. ఫారమ్ -->
-    <div id="s-form" class="screen">
-      <form id="invite-form">
-        <div class="field">
-          <label for="name">మీ పేరు</label>
-          <input id="name" type="text" required placeholder="మీ పూర్తి పేరు రాయండి">
-        </div>
-        <div class="field">
-          <label for="year">సంవత్సరం (Year)</label>
-          <select id="year" required>
-            <option value="">ఎంచుకోండి</option>
-            <option value="1st Year">1st Year</option>
-            <option value="2nd Year">2nd Year</option>
-            <option value="3rd Year">3rd Year</option>
-            <option value="4th Year">4th Year</option>
-            <option value="Alumni / Senior">Alumni / Senior</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>మీరు</label>
-          <div class="opts">
-            <label><input type="radio" name="role" value="విద్యార్థి" checked> విద్యార్థి</label>
-            <label><input type="radio" name="role" value="విద్యార్థిని"> విద్యార్థిని</label>
-          </div>
-        </div>
-        <button class="btn btn-primary" type="submit">ఇన్విటేషన్ చూడండి</button>
-      </form>
-      <div style="text-align:center; margin-top:10px;">
-        <button class="btn btn-light" onclick="restartVideos()">← వీడియోలు మళ్ళీ చూడండి</button>
-      </div>
-    </div>
-
-    <!-- 3. పాంఫ్లెట్ + బ్లాస్ట్ సెలబ్రేషన్ -->
-    <div id="s-blast" class="screen">
-      <div class="pamphlet-box">
-        <img src="pamplet.png" alt="Invitation Pamphlet">
-      </div>
-      <div class="summary" id="summary"></div>
-      <div class="actions">
-        <button class="btn btn-gold" onclick="blast()">మళ్ళీ బ్లాస్ట్ చేయండి</button>
-        <button class="btn btn-light" onclick="go('s-form', 'వివరాలు నమోదు చేయండి')">← ఫారమ్‌కు వెళ్ళండి</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const videos = ['video1.mp4', 'video2.mp4'];
-    let currentVideo = 0;
-    const vid = document.getElementById('vid');
-    const badge = document.getElementById('v-badge');
-
-    // మొదటి వీడియో అయిపోగానే ఆటోమేటిక్‌గా రెండో వీడియో ప్లే అవుతుంది
-    vid.addEventListener('ended', function() {
-      if (currentVideo < videos.length - 1) {
-        currentVideo++;
-        vid.src = videos[currentVideo];
-        badge.textContent = `వీడియో ${currentVideo + 1} / ${videos.length}`;
-        vid.play();
-      }
-    });
-
-    function restartVideos() {
-      currentVideo = 0;
-      vid.src = videos[0];
-      badge.textContent = `వీడియో 1 / ${videos.length}`;
-      go('s-video', 'స్వాగత వీడియోలు');
-      vid.play();
-    }
-
-    function go(id, subtitle) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      document.getElementById('sub-banner').textContent = subtitle;
-      if (id !== 's-video') {
-        vid.pause();
-      }
-    }
-
-    document.getElementById('invite-form').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const name = document.getElementById('name').value.trim();
-      const year = document.getElementById('year').value;
-      const role = document.querySelector('input[name="role"]:checked').value;
-      document.getElementById('summary').innerHTML =
-        `<strong>${name}</strong> గారికి హృదయపూర్వక స్వాగతం!<br>(${year} • ${role})`;
-      go('s-blast', 'మీ ఆహ్వాన పత్రిక');
-      blast();
-    });
-
-    // కాన్ఫెట్టి బ్లాస్ట్
-    const canvas = document.getElementById('confetti');
-    const ctx = canvas.getContext('2d');
-    let parts = [], raf = null;
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    function blast() {
-      const colors = ['#ff4b5c', '#ffd700', '#00d2ff', '#7cff6b', '#ff9f1c', '#ffffff'];
-      for (let i = 0; i < 120; i++) {
-        parts.push({
-          x: canvas.width / 2,
-          y: canvas.height * 0.45,
-          vx: (Math.random() - 0.5) * 14,
-          vy: (Math.random() - 0.8) * 14,
-          s: Math.random() * 8 + 4,
-          c: colors[Math.floor(Math.random() * colors.length)],
-          r: Math.random() * 360,
-          life: 140
-        });
-      }
-      if (!raf) loop();
-    }
-
-    function loop() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      parts = parts.filter(p => p.life > 0);
-      for (const p of parts) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.25;
-        p.r += p.vx * 2;
-        p.life--;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate((p.r * Math.PI) / 180);
-        ctx.fillStyle = p.c;
-        ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
-        ctx.restore();
-      }
-      raf = parts.length ? requestAnimationFrame(loop) : null;
-    }
-  </script>
-</body>
-</html>
+        <span class="badge" id="v-
