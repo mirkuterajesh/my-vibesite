@@ -77,7 +77,6 @@
       display: block;
       margin-bottom: 14px;
     }
-    .hidden { display: none !important; }
     .field { margin-bottom: 14px; }
     .field label {
       display: block;
@@ -154,19 +153,18 @@
   <div class="card">
     <div class="banner">
       <h1>Vijay College of Pharmacy</h1>
-      <p id="sub-banner">Welcome Videos</p>
+      <p id="sub-banner">Welcome Video</p>
     </div>
 
-    <!-- 1. Two Videos (Separate Players, Auto-Continue) -->
+    <!-- 1. Single Video -> Auto Form -->
     <div id="s-video" class="screen active">
       <div class="vid-bar">
-        <span class="badge" id="v-badge">Video 1 </span>
+        <span class="badge" id="v-badge">Welcome Video</span>
       </div>
 
-      <video id="vid1" src="video1.mp4" preload="auto" controls playsinline muted autoplay></video>
-      
+      <video id="vid1" src="video1.mp4" preload="metadata" controls playsinline muted autoplay></video>
 
-      <button class="btn btn-primary" onclick="go('s-form', 'Enter Your Details')">
+      <button type="button" class="btn btn-primary" onclick="goForm()">
         Proceed to Registration Form →
       </button>
     </div>
@@ -199,7 +197,7 @@
         <button class="btn btn-primary" type="submit">View Invitation</button>
       </form>
       <div style="text-align:center; margin-top:10px;">
-        <button class="btn btn-light" onclick="restartVideos()">← Watch Videos Again</button>
+        <button type="button" class="btn btn-light" onclick="restartVideo()">← Watch Video Again</button>
       </div>
     </div>
 
@@ -210,41 +208,28 @@
       </div>
       <div class="summary" id="summary"></div>
       <div class="actions">
-        <button class="btn btn-gold" onclick="blast()">Blast Again</button>
-        <button class="btn btn-light" onclick="go('s-form', 'Enter Your Details')">← Back to Form</button>
+        <button type="button" class="btn btn-gold" onclick="blast()">Blast Again</button>
+        <button type="button" class="btn btn-light" onclick="go('s-form', 'Enter Your Details')">← Back to Form</button>
       </div>
     </div>
   </div>
 
   <script>
     const vid1 = document.getElementById('vid1');
-    const vid2 = document.getElementById('vid2');
-    const badge = document.getElementById('v-badge');
 
-    function showVideo2() {
+    function goForm() {
       vid1.pause();
-      vid1.classList.add('hidden');
-      vid2.classList.remove('hidden');
-      badge.textContent = 'Video 2 / 2';
-      vid2.currentTime = 0;
-      vid2.play().catch(() => {});
+      go('s-form', 'Enter Your Details');
     }
 
-    vid1.addEventListener('ended');
+    // Video 1 అయిపోగానే నేరుగా Form వచ్చేస్తుంది
+    vid1.addEventListener('ended', goForm);
 
-    vid1.addEventListener('error', function () {
-      badge.textContent = 'Video 1 failed to load — showing Video 1';
-      showVideo1();
-    });
+    // Video load కాకపోయినా ఆగకుండా Form కి వెళ్తుంది
+    vid1.addEventListener('error', goForm);
 
-    
-
-    function restartVideos() {
-   //   vid2.pause();
-    //  vid2.classList.add('hidden');
-      vid1.classList.remove('hidden');
-      badge.textContent = 'Video 1 / 2';
-      go('s-video', 'Welcome Videos');
+    function restartVideo() {
+      go('s-video', 'Welcome Video');
       vid1.currentTime = 0;
       vid1.play().catch(() => {});
     }
@@ -255,7 +240,6 @@
       document.getElementById('sub-banner').textContent = subtitle;
       if (id !== 's-video') {
         vid1.pause();
-       // vid2.pause();
       }
     }
 
@@ -264,8 +248,16 @@
       const name = document.getElementById('name').value.trim();
       const year = document.getElementById('year').value;
       const role = document.querySelector('input[name="role"]:checked').value;
-      document.getElementById('summary').innerHTML =
-        `Warm Welcome, <strong>${name}</strong>!<br>(${year} • ${role})`;
+
+      const summary = document.getElementById('summary');
+      summary.textContent = '';
+      const line1 = document.createTextNode('Warm Welcome, ');
+      const strong = document.createElement('strong');
+      strong.textContent = name;
+      const br = document.createElement('br');
+      const line2 = document.createTextNode(`(${year} • ${role})`);
+      summary.append(line1, strong, br, line2);
+
       go('s-blast', 'Your Invitation Pamphlet');
       blast();
     });
@@ -276,18 +268,22 @@
     let parts = [], raf = null;
 
     function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener('resize', resize);
     resize();
 
     function blast() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
       const colors = ['#ff4b5c', '#ffd700', '#00d2ff', '#7cff6b', '#ff9f1c', '#ffffff'];
       for (let i = 0; i < 120; i++) {
         parts.push({
-          x: canvas.width / 2,
-          y: canvas.height * 0.45,
+          x: w / 2,
+          y: h * 0.45,
           vx: (Math.random() - 0.5) * 14,
           vy: (Math.random() - 0.8) * 14,
           s: Math.random() * 8 + 4,
@@ -296,11 +292,12 @@
           life: 140
         });
       }
+      if (parts.length > 720) parts = parts.slice(-720);
       if (!raf) loop();
     }
 
     function loop() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       parts = parts.filter(p => p.life > 0);
       for (const p of parts) {
         p.x += p.vx;
