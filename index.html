@@ -160,7 +160,7 @@
     <!-- 1. Two Videos (Separate Players, Auto-Continue) -->
     <div id="s-video" class="screen active">
       <div class="vid-bar">
-        <span class="badge" id="v-badge">Video 1 / 2</span>
+        <span class="badge" id="v-badge">Video 1 </span>
       </div>
 
       <video id="vid1" src="video1.mp4" preload="auto" controls playsinline muted autoplay></video>
@@ -230,20 +230,18 @@
       vid2.play().catch(() => {});
     }
 
-    vid1.addEventListener('ended', showVideo2);
+    vid1.addEventListener('ended');
 
     vid1.addEventListener('error', function () {
-      badge.textContent = 'Video 1 failed to load — showing Video 2';
-      showVideo2();
+      badge.textContent = 'Video 1 failed to load — showing Video 1';
+      showVideo1();
     });
 
-    vid2.addEventListener('error', function () {
-      badge.textContent = 'Video 2 failed to load (check file/codec)';
-    });
+    
 
     function restartVideos() {
-      vid2.pause();
-      vid2.classList.add('hidden');
+   //   vid2.pause();
+    //  vid2.classList.add('hidden');
       vid1.classList.remove('hidden');
       badge.textContent = 'Video 1 / 2';
       go('s-video', 'Welcome Videos');
@@ -257,7 +255,7 @@
       document.getElementById('sub-banner').textContent = subtitle;
       if (id !== 's-video') {
         vid1.pause();
-        vid2.pause();
+       // vid2.pause();
       }
     }
 
