@@ -54,29 +54,6 @@
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .vid-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .badge {
-      display: inline-block;
-      background: #fff3c7;
-      color: #5c4300;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-    }
-    video {
-      width: 100%;
-      max-height: 400px;
-      background: #000;
-      border-radius: 12px;
-      display: block;
-      margin-bottom: 14px;
-    }
     .field { margin-bottom: 14px; }
     .field label {
       display: block;
@@ -153,24 +130,11 @@
   <div class="card">
     <div class="banner">
       <h1>Vijay College of Pharmacy</h1>
-      <p id="sub-banner">Welcome Video</p>
+      <p id="sub-banner">Enter Your Details</p>
     </div>
 
-    <!-- 1. Single Video -> Auto Form -->
-    <div id="s-video" class="screen active">
-      <div class="vid-bar">
-        <span class="badge" id="v-badge">Welcome Video</span>
-      </div>
-
-      <video id="vid1" src="video1.mp4" preload="metadata" controls playsinline muted autoplay></video>
-
-      <button type="button" class="btn btn-primary" onclick="goForm()">
-        Proceed to Registration Form →
-      </button>
-    </div>
-
-    <!-- 2. Registration Form -->
-    <div id="s-form" class="screen">
+    <!-- 1. Registration Form -->
+    <div id="s-form" class="screen active">
       <form id="invite-form">
         <div class="field">
           <label for="name">Full Name</label>
@@ -196,12 +160,9 @@
         </div>
         <button class="btn btn-primary" type="submit">View Invitation</button>
       </form>
-      <div style="text-align:center; margin-top:10px;">
-        <button type="button" class="btn btn-light" onclick="restartVideo()">← Watch Video Again</button>
-      </div>
     </div>
 
-    <!-- 3. Pamphlet + Confetti Blast -->
+    <!-- 2. Pamphlet + Confetti Blast -->
     <div id="s-blast" class="screen">
       <div class="pamphlet-box">
         <img src="pamplet.png" alt="Invitation Pamphlet">
@@ -215,32 +176,10 @@
   </div>
 
   <script>
-    const vid1 = document.getElementById('vid1');
-
-    function goForm() {
-      vid1.pause();
-      go('s-form', 'Enter Your Details');
-    }
-
-    // Video 1 అయిపోగానే నేరుగా Form వచ్చేస్తుంది
-    vid1.addEventListener('ended', goForm);
-
-    // Video load కాకపోయినా ఆగకుండా Form కి వెళ్తుంది
-    vid1.addEventListener('error', goForm);
-
-    function restartVideo() {
-      go('s-video', 'Welcome Video');
-      vid1.currentTime = 0;
-      vid1.play().catch(() => {});
-    }
-
     function go(id, subtitle) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       document.getElementById('sub-banner').textContent = subtitle;
-      if (id !== 's-video') {
-        vid1.pause();
-      }
     }
 
     document.getElementById('invite-form').addEventListener('submit', function(e) {
